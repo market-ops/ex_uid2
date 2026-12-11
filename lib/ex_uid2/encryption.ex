@@ -9,6 +9,11 @@ defmodule ExUid2.Encryption do
   alias ExUid2.Uid2
   alias ExUid2.Keyring
 
+  # The decoder may be in an application that ex_uid2 doesn't depend on, so
+  # that it's only there at runtime.
+  @base64_decoder Application.compile_env(:ex_uid2, :base64_decoder, ExUid2.Base64)
+  @compile {:no_warn_undefined, @base64_decoder}
+
   @typedoc "Encryption error atom."
   @type encryption_error ::
    :base_64_decoding_error
@@ -122,21 +127,9 @@ defmodule ExUid2.Encryption do
 end
 
   defp decode_token(token_bin) do
-    try do
-      decoded =
-        token_bin
-        |> normalize_base64()
-        |> :base64.decode(%{padding: false})
-      {:ok, decoded}
-    rescue
-      _ ->
-        {:error, :base_64_decoding_error}
+    case @base64_decoder.decode(token_bin) do
+      decoded when is_binary(decoded) -> {:ok, decoded}
+      _ -> {:error, :base_64_decoding_error}
     end
-  end
-
-  defp normalize_base64(bin) do
-    bin
-    |> String.replace("-", "+")
-    |> String.replace("_", "/")
   end
 end

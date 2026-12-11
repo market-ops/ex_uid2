@@ -51,4 +51,11 @@ defmodule Test.Encryption do
 
     assert match?(^expected_decrypted_token, decrypted_token)
   end
+
+  test "Tokens that aren't base64 can't be decoded" do
+    keyring = Utils.keyring()
+
+    assert Encryption.decrypt_token("A", keyring) == {:error, :base_64_decoding_error}
+    assert Encryption.decrypt_token("AA!A", keyring) == {:error, :base_64_decoding_error}
+  end
 end
