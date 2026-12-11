@@ -60,6 +60,14 @@ ExUid2.Dsp.decrypt_token(<redacted>)
 {:error, :no_keyring_stored}
 ```
 
+### Base64 decoder
+The tokens are decoded with `:base64` by default. Another decoder module can be
+set at compile time, such as a NIF, with the `decode/1` of `ExUid2.Base64`:
+
+```elixir
+config :ex_uid2, base64_decoder: Monif.String.Base64Shim
+```
+
 ## Mix Task
 Tokens can be decrypted from the shell via the `decrypt` mix task:
 
