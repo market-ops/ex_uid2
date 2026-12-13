@@ -3,6 +3,11 @@ defmodule ExUid2.Encryption.Identity do
   alias ExUid2.Keyring.Key
   alias ExUid2.Encryption.MasterPayload
 
+  # The encoder may be in an application that ex_uid2 doesn't depend on, so
+  # that it's only there at runtime.
+  @base64_encoder Application.compile_env(:ex_uid2, :base64_encoder, ExUid2.Base64)
+  @compile {:no_warn_undefined, @base64_encoder}
+
   @nonce_size 12
   @tag_size 16
 
@@ -76,7 +81,7 @@ defmodule ExUid2.Encryption.Identity do
      %__MODULE__{
        version: 3,
        site_id: site_id,
-       id_bin: id_bin |> :base64.encode(),
+       id_bin: @base64_encoder.encode(id_bin),
        established_ms: established_ms
      }}
   end
